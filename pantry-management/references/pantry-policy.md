@@ -16,11 +16,57 @@ Recommended user state:
 PANTRY_HOME/
   config.json
   staples.json
+  grocery_lists.json
   preferences.json
   history.sqlite
 ```
 
-`config.json` contains policy: vendors, budgets, payment policy, fee thresholds, and address label only. `staples.json` contains recurring items. `preferences.json` contains accepted/rejected substitutions and brand preferences. `history.sqlite` contains event history and price observations.
+`config.json` contains policy: vendors, budgets, payment policy, fee thresholds, and address label only. `staples.json` contains legacy recurring items. `grocery_lists.json` contains first-class recurring grocery lists. `preferences.json` contains accepted/rejected substitutions and brand preferences. `history.sqlite` contains event history and price observations.
+
+## Grocery List Rules
+
+Treat `grocery_lists.json` as the primary model for recurring groceries. Keep `staples.json` for backward compatibility.
+
+Default lists:
+
+- `daily`: daily or near-daily groceries.
+- `weekly`: recurring weekly groceries.
+- `monthly`: monthly pantry, household, or personal-care items.
+- `ad_hoc`: occasional items that are not recurring staples yet.
+- `staples`: compatibility list mirrored from `staples.json`.
+
+Each list item may contain:
+
+```json
+{
+  "name": "Pepsi Zero",
+  "canonical_query": "Pepsi Zero Sugar",
+  "target_quantity": 1,
+  "target_unit": "300 ml",
+  "cadence": "weekly",
+  "category": "drinks",
+  "preferred_vendor": "blinkit",
+  "preferred_variants": [],
+  "reject_terms": [],
+  "substitution_policy": "cheapest_equivalent",
+  "vendor_product_ids": {"blinkit": "555222"},
+  "active": true
+}
+```
+
+Use deterministic list commands for state changes:
+
+- `list-lists`: show available lists and counts.
+- `show-list <list>`: show active list items.
+- `upsert-list-item <list> <name>`: add or update a recurring item.
+- `remove-list-item <list> <name>`: mark inactive by default.
+- `restock-plan <list>`: convert active list items into line items for shopping.
+- `suggest-list-items`: find repeated purchases in history that are not active list items.
+- `promote-history-item <list> <name>`: add a history-backed item to a recurring list after user approval.
+
+Do not mutate vendor carts for pure grocery-list management requests. For `restock <list>`, run `restock-plan` first, then follow vendor selection and cart rules for the generated line items.
+
+Ask before adding history suggestions to a list unless the user explicitly asked to add or promote them. Prefer `promote-history-item` after approval so the latest observed unit, vendor, and product ID are preserved.
 
 ## Vendor Selection Rules
 

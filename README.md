@@ -7,7 +7,7 @@ The current implementation is packaged as an Agent Skill-style folder and is int
 ## What It Does
 
 - Compares grocery items across live vendor adapters such as Blinkit and Zepto.
-- Applies pantry preferences, staple rules, rejected terms, budgets, and substitution policy.
+- Applies pantry preferences, recurring grocery lists, staple rules, rejected terms, budgets, and substitution policy.
 - Inspects carts before mutation and verifies carts after mutation.
 - Reviews visible checkout fees, including delivery, handling, small-cart, surge, tip, donation, discounts, and platform fees.
 - Generates UPI QR codes only when policy allows it, then stops before payment authorization.
@@ -50,6 +50,7 @@ By default, the helper stores user-owned pantry state in:
 ${PANTRY_HOME:-~/.pantry}/
   config.json
   staples.json
+  grocery_lists.json
   preferences.json
   history.sqlite
 ```
@@ -162,10 +163,10 @@ export PANTRY_HOME="$HOME/.pantry"
 python3 "$HOME/.claude/skills/pantry-management/scripts/pantry_state.py" init
 ```
 
-Add a staple:
+Add recurring grocery-list items:
 
 ```bash
-python3 path/to/pantry-management/scripts/pantry_state.py upsert-staple banana \
+python3 path/to/pantry-management/scripts/pantry_state.py upsert-list-item daily banana \
   --query banana \
   --quantity 1 \
   --unit "3 pcs" \
@@ -173,11 +174,20 @@ python3 path/to/pantry-management/scripts/pantry_state.py upsert-staple banana \
   --reject-term chips \
   --reject-term raw \
   --reject-term candy
+
+python3 path/to/pantry-management/scripts/pantry_state.py upsert-list-item weekly "Pepsi Zero" \
+  --query "Pepsi Zero Sugar" \
+  --quantity 1 \
+  --unit "300 ml" \
+  --preferred-vendor blinkit \
+  --substitution-policy cheapest_equivalent
 ```
 
 Inspect current state:
 
 ```bash
+python3 path/to/pantry-management/scripts/pantry_state.py list-lists
+python3 path/to/pantry-management/scripts/pantry_state.py show-list daily
 python3 path/to/pantry-management/scripts/pantry_state.py show
 ```
 
@@ -247,12 +257,30 @@ Preference update:
 Never buy banana chips when I ask for bananas.
 ```
 
+Grocery list management:
+
+```text
+Add Nandini milk 500 ml to my daily grocery list.
+Show my weekly grocery list.
+Remove Pepsi Zero from my weekly list.
+What should I add to my regular grocery list based on history?
+Promote RiteBite Max Protein Ultimate to my weekly grocery list.
+Restock my weekly groceries.
+```
+
 ## State Helper Commands
 
 ```bash
 python3 pantry-management/scripts/pantry_state.py paths
 python3 pantry-management/scripts/pantry_state.py init
 python3 pantry-management/scripts/pantry_state.py show
+python3 pantry-management/scripts/pantry_state.py list-lists
+python3 pantry-management/scripts/pantry_state.py show-list weekly
+python3 pantry-management/scripts/pantry_state.py upsert-list-item weekly "Pepsi Zero" --query "Pepsi Zero Sugar" --quantity 1 --unit "300 ml"
+python3 pantry-management/scripts/pantry_state.py remove-list-item weekly "Pepsi Zero"
+python3 pantry-management/scripts/pantry_state.py restock-plan weekly
+python3 pantry-management/scripts/pantry_state.py suggest-list-items --min-count 2
+python3 pantry-management/scripts/pantry_state.py promote-history-item weekly "RiteBite Max Protein Ultimate"
 python3 pantry-management/scripts/pantry_state.py upsert-staple banana --query banana
 python3 pantry-management/scripts/pantry_state.py add-history --status price_compared --vendor compare --items '[]'
 python3 pantry-management/scripts/pantry_state.py export-history --format json

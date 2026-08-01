@@ -40,10 +40,12 @@ export PANTRY_HOME="$HOME/.pantry"
 python3 path/to/pantry-management/scripts/pantry_state.py init
 ```
 
-5. Configure staples and policy:
+5. Configure recurring grocery lists and policy:
 
 ```bash
-python3 path/to/pantry-management/scripts/pantry_state.py upsert-staple banana --query banana --quantity 1 --unit "3 pcs" --preferred-variant Banana --reject-term chips --reject-term raw
+python3 path/to/pantry-management/scripts/pantry_state.py upsert-list-item daily banana --query banana --quantity 1 --unit "3 pcs" --preferred-variant Banana --reject-term chips --reject-term raw
+python3 path/to/pantry-management/scripts/pantry_state.py upsert-list-item weekly "Pepsi Zero" --query "Pepsi Zero Sugar" --quantity 1 --unit "300 ml" --substitution-policy cheapest_equivalent
+python3 path/to/pantry-management/scripts/pantry_state.py list-lists
 python3 path/to/pantry-management/scripts/pantry_state.py show
 ```
 
