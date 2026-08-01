@@ -1,0 +1,28 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local pantry state and exports. User data must not be committed.
+.pantry/
+pantry-home/
+exports/
+receipts/
+*.sqlite
+*.sqlite3
+*.db
+
+# Browser automation and checkout artifacts can contain private data.
+traces/
+screenshots/
+downloads/
+*.har
+*.trace
+
+# Local secrets/config.
+.env
+.env.*
+!.env.example
+
+# Dependency directories.
+node_modules/

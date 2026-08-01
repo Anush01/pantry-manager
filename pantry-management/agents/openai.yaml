@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pantry Management"
+  short_description: "Manage grocery carts and pantry state"
+  default_prompt: "Use $pantry-management to restock my pantry from my preferred grocery apps."
+
+policy:
+  allow_implicit_invocation: true
